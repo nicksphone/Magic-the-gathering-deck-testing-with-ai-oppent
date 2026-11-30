@@ -152,3 +152,36 @@ registry record and its final charges. Publish the comparison aggregates and
 result either way. Keep the raw traces private. An exit 0 with a matching
 closed record and a true `strength_passed` field is the success evidence for
 this schedule.
+
+## Rerun3 result (2026-11-25)
+
+**Failed the pre-registered strength claim.** The terminal aggregate report
+for `archetype-strength-20261125-v3-rerun3` records `complete: true`,
+`strength_passed: false`, and `usable: false`. All 648 scheduled games
+were accounted for. There were 642 resolved games and six timeouts.
+All six timeouts were on Drain Deck, two each in the random, casual,
+and Master mirror comparisons. The operator reported the 4,800 CPU-second
+cell limit as the cause. The plan allowed 6,000 wall seconds per cell,
+with both limits shared by generation and verification.
+
+| Opponent | Resolved / scheduled | Resolved-only score | Score bounds | 95% seed-block interval | Pre-registered outcome |
+| --- | ---: | ---: | --- | --- | --- |
+| Random | 160 / 162 | 0.906 | [0.895, 0.907] | [0.852, 0.944] | **Pass.** Lower score bound ≥ 0.80 and lower interval endpoint > 0.65. |
+| Casual | 160 / 162 | 0.769 | [0.759, 0.772] | [0.698, 0.821] | **Fail.** Lower score bound < 0.80. The lower interval endpoint met its > 0.65 requirement. |
+| Strong | 162 / 162 | 0.630 | [0.630, 0.630] | [0.574, 0.685] | **Pass.** Lower interval endpoint > 0.50. |
+| Master mirror | 160 / 162 | 0.500 | [0.494, 0.506] | [0.481, 0.519] | **Fail.** The interval contains 0.50. Two unresolved games leave the verified symmetric pair set incomplete. |
+
+The comparison gates use unrounded values. Timeouts are unresolved and
+contribute only to the score and interval bounds. All four comparisons
+were required for acceptance. AI playing strength remains unaccepted.
+
+The eight-worker run charged **353,082.45 worker-seconds** (98.08 worker-hours).
+Cumulative charges for campaign `mtg-archetype-strength-20261122` reached
+**821,713.27 of 1,152,000 worker-seconds** (320 worker-hours), leaving
+**330,286.73 worker-seconds**. The terminal report recorded
+`budget_refused: false`.
+
+The canonical plan SHA-256 recorded by the controller is
+`24c85a1e0a27ee17dda0f9ef11a78a2f63bf1047b156927d7a7a2886e2f2cd4e`.
+The terminal report file SHA-256 is
+`0a662bbce7dc6eb483fbb8afa1285ff50629b9b7ae79aa845aa145e4feec3e14`.
