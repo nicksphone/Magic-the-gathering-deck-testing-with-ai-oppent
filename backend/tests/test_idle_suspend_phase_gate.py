@@ -25,14 +25,15 @@ from tests.browser_positive83_canonical import entry
 # Current tactical routing, with only Suspend's phase optimization removed.
 # The edd74a5f routing/encoder changes remain in both comparison arms. The
 # earlier 95ce2fa7... reference predates those changes, not just the phase gate.
-# Invert f9b3d123's budget hunk only for the c5a8a540 historical source check;
-# both executed arms retain the current combat-expansion budget.
+# Invert the combat and interactive budget scope changes only for the
+# historical source check. Both executed arms retain the current scopes.
 REFERENCE_FUNCTION_SHA = '1c6eea245223f88d6e89361d5a540da8ba9c64c3ff9103969b9f791a4bb24b77'
 NEW_IF = "if decision.action.get('type') == 'pass_priority' and state.step in {Step.PRECOMBAT_MAIN, Step.POSTCOMBAT_MAIN}:"
 OLD_IF = "if decision.action.get('type') == 'pass_priority':"
 PRE_BUDGET_SCOPE = '            with decision_projection_scope(state, player_id):'
+INTERACTIVE_SCOPE = 'interactive_budget.decision_root(authoritative_state, state), '
 BUDGET_SCOPE = (
-    '            with decision_projection_scope(state, player_id,\n'
+    f'            with {INTERACTIVE_SCOPE}decision_projection_scope(state, player_id,\n'
     "                    {'master': 128, 'master_plus': 256}.get(self.difficulty)):")
 
 # Deferred-payment routing stays in both executed comparison arms. Only
@@ -107,6 +108,7 @@ class IdleSuspendPhaseGate(TestCase):
         for before, after in (
             ("'master': 128", "'master': 127"),
             ("'master_plus': 256", "'master_plus': 257"),
+            (INTERACTIVE_SCOPE, ''),
             (BUDGET_SCOPE, PRE_BUDGET_SCOPE),
             (BUDGET_SCOPE, BUDGET_SCOPE + '\n' + BUDGET_SCOPE),
         ):
