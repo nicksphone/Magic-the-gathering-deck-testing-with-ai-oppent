@@ -6,6 +6,7 @@ import sys
 import pytest
 
 from ai import agent as agent_module
+from ai.interactive_budget import rank_root
 from game_state.state import MatchFactory, Step, Zone, assign_static_order_on_battlefield_entry
 from rules_engine.engine import RulesEngine
 from tests.browser_positive83_canonical import entry
@@ -61,6 +62,9 @@ def test_full_print_compound_permanent_reaches_actual_ranker(monkeypatch, seat):
 
     def observe_rank(self, view, moves, player_id, *, shallow=False):
         caller = sys._getframe(1)
+        if caller.f_code is rank_root.__code__ and caller.f_globals is rank_root.__globals__:
+            assert caller.f_locals['state'] is view
+            caller = caller.f_back
         outer = caller.f_back
         if (self is ai and caller.f_code is inner.__code__
                 and caller.f_globals is inner.__globals__
