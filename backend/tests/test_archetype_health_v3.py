@@ -146,7 +146,7 @@ def test_health_failures_are_incomplete_or_unhealthy_and_never_accept(tmp_path,m
     assert (tmp_path/'health/HEALTH-INCOMPLETE.json').exists()
 
 
-@pytest.mark.parametrize(('suffix','cpu','wall'),[('unit-health',1200,1500),('rerun1',2400,3000)])
+@pytest.mark.parametrize(('suffix','cpu','wall'),[('unit-health',1200,1500),('rerun1',2400,3000),('rc-rerun2',2400,3000)])
 def test_health_real_parent_shares_phase_budgets_and_binds_the_health_worker(tmp_path,monkeypatch,suffix,cpu,wall):
     from test_archetype_pilot_v3 import authored_phase_controller
     subject();core,requests,source=authored_phase_controller(monkeypatch)
@@ -166,7 +166,7 @@ def test_health_real_parent_shares_phase_budgets_and_binds_the_health_worker(tmp
     assert all(c[3]=='scripts.archetype_health_worker_v3' for c in commands)
 
 
-@pytest.mark.parametrize(('suffix','cpu','wall'),[('unit-health',1200,1500),('rerun1',2400,3000)])
+@pytest.mark.parametrize(('suffix','cpu','wall'),[('unit-health',1200,1500),('rerun1',2400,3000),('rc-rerun2',2400,3000)])
 def test_health_worker_admission_is_distinct_from_default_pilot_and_checks_both_source_files(tmp_path,monkeypatch,suffix,cpu,wall):
     subject()
     from scripts import archetype_worker_v3 as worker
