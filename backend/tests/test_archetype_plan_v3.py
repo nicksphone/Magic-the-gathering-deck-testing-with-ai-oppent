@@ -114,6 +114,17 @@ def test_trace2_quota_proposal_is_128MiB_without_relaxing_checkpoints_or_time_bu
     with pytest.raises(ValueError): TraceWriter(io.BytesIO(), max_bytes=MAX_TRACE_BYTES+1)
 
 
+def test_only_the_registered_health_ids_get_raised_limits():
+    module = subject()
+    for suffix, cpu, wall in (('unit-health', 1200, 1500), ('rerun1', 2400, 3000),
+                              ('rc-rerun2', 2400, 3000), ('rc-rerun3', 1200, 1500)):
+        p = module.build_plan('a'*40, f'archetype-health-20261116-v3-{suffix}', kind='health')
+        module.validate_plan(p)
+        assert (p['policy']['max_cpu_seconds_per_game'], p['policy']['max_seconds']) == (cpu, wall)
+    pilot = module.build_plan('a'*40, 'archetype-pilot-20261116-v3-rc-rerun2', kind='pilot')
+    assert (pilot['policy']['max_cpu_seconds_per_game'], pilot['policy']['max_seconds']) == (1200, 1500)
+
+
 def test_rerun1_changes_only_limits_and_run_identity():
     module = subject()
     original = plan('health')

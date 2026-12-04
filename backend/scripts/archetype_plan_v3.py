@@ -12,6 +12,8 @@ STANDARD_WALL_SECONDS = 1500
 MAX_CPU_SECONDS = 2400
 MAX_WALL_SECONDS = 3000
 HEALTH_RERUN_ID = 'archetype-health-20261116-v3-rerun1'
+HEALTH_RC_RERUN_ID = 'archetype-health-20261116-v3-rc-rerun2'
+HEALTH_RAISED_LIMIT_IDS = (HEALTH_RERUN_ID, HEALTH_RC_RERUN_ID)
 MEMORY_BYTES = 2147483648
 PILOT_SEEDS = (2026112001, 2026112002)
 HEALTH_SEEDS = (2026112101,)
@@ -88,7 +90,7 @@ def build_plan(revision, run_id, *, kind='pilot', builtin_source=None, runtime_s
                         fields['opponent'] = opponent
                     cells.append({'cell_id':digest({'run_id':run_id,'kind':kind,**fields}),**fields})
     policy = deepcopy(matrix['policy'])
-    rerun = strength or (kind == 'health' and run_id == HEALTH_RERUN_ID)
+    rerun = strength or (kind == 'health' and run_id in HEALTH_RAISED_LIMIT_IDS)
     policy.update(max_seconds=MAX_WALL_SECONDS if rerun else STANDARD_WALL_SECONDS,
                   max_cpu_seconds_per_game=MAX_CPU_SECONDS if rerun else STANDARD_CPU_SECONDS)
     if strength_rerun2:
