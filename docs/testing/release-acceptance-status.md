@@ -1,5 +1,35 @@
 # Release Acceptance Status
 
+## 2026-12-04 evidence on main `edc00c60` (RC and exception remain OPEN)
+
+Exact SHA: **`edc00c60224e0f36a6cf492b1f682da6a88dbba5`** (#118 merge). This entry
+records outcomes only. It does not re-declare or withdraw the 2026-11-18 RC,
+renews no exception and accepts no risk. No release, deploy, strength run or
+health run was started in preparing it.
+
+| Gate | Evidence for this exact SHA | Result |
+| --- | --- | --- |
+| Main CI | [run 47116641318](https://github.com/nicksphone/Magic-the-gathering-deck-testing-with-ai-oppent/actions/runs/47116641318), push, finished 2026-12-03 15:32 UTC | All 8 jobs success (browser, frontend, backend-reference, backend-workers 0-3, backend) |
+| Clean Checkout Acceptance | [run 47143659467](https://github.com/nicksphone/Magic-the-gathering-deck-testing-with-ai-oppent/actions/runs/47143659467), workflow_dispatch, 2026-12-03 15:51:48-16:42:47 UTC | **PASS**: all 16 stages exit 0, `ACCEPTED.tsv` = `PASS` for this SHA. Hosted Chrome, workflow's explicit no-sandbox setting; not native Chrome/Brave/Firefox acceptance |
+| Dependency Advisory Review | [run 47143664991](https://github.com/nicksphone/Magic-the-gathering-deck-testing-with-ai-oppent/actions/runs/47143664991), workflow_dispatch, 2026-12-03 15:51:50 UTC | **Completed with findings** (job conclusion failure, the wrapper's expected nonzero exit): production npm **0**, pip-audit **0** over 28 packages, full-lock npm **1 critical** (`cross-spawn` 7.0.0-7.0.6, GHSA-ghv9-86vm-4v8m, dev-only via eslint) |
+
+Advisory notes. The 2026-11-18 run reported 10 high findings, all via picomatch.
+This run reports **no picomatch finding**, so the recorded picomatch exception is
+not exercised by this lock; its review date (2026-12-01) has passed and **no new
+disposition has been made here**. The exception stays open until a reviewed
+decision retires it. A lock-only refresh of `cross-spawn` to 7.1.2 (full-lock
+audit 0, no package.json change, no suppression) is proposed separately in
+[PR #124](https://github.com/nicksphone/Magic-the-gathering-deck-testing-with-ai-oppent/pull/124);
+until it merges and Dependency Advisory Review is re-run on the merged commit,
+the critical dev-only finding is **open**.
+
+Still not directly evidenced for `edc00c60`: the 72-game engine health result
+(the passing `rerun1`, 72/72, predates 35 commits that changed backend runtime
+code, including rules-engine and AI performance work), Firefox/Brave native
+acceptance (not required for RC), separate-device LAN/manual CA trust
+(user-deferred). **AI playing strength is not accepted** (rerun3 failed its
+pre-registered claim); #122 and any strength campaign remain on hold.
+
 ## 2026-11-17 advisory follow-up (host validated; pinned CI pending)
 
 Advisory lock follow-up: **`04088d21`** (base `ba847621`) refreshes only the
