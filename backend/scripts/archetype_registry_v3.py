@@ -8,13 +8,15 @@ import re
 import stat
 
 from scripts.archetype_plan_v3 import (
-    HEALTH_RERUN_ID, LEGACY_CAMPAIGN_HOURS, STRENGTH_CAMPAIGN_ID,
-    STRENGTH_EXTENDED_IDS, STRENGTH_RUN_ID, strength_campaign_hours, valid_run_id,
+    HEALTH_RERUN_ID, HEALTH_SHARED_CAMPAIGN_IDS, LEGACY_CAMPAIGN_HOURS, STRENGTH_CAMPAIGN_ID,
+    STRENGTH_EXTENDED_IDS, STRENGTH_RERUN3_ID, STRENGTH_RUN_ID, strength_campaign_hours, valid_run_id,
 )
 from scripts.archetype_trace_v3 import canonical, is_sha, load_json
 
 
 def _campaign_seconds(kind, run_id):
+    if kind == 'health' and run_id in HEALTH_SHARED_CAMPAIGN_IDS:
+        return strength_campaign_hours(STRENGTH_RERUN3_ID) * 3600
     return (strength_campaign_hours(run_id) if kind == 'strength' else LEGACY_CAMPAIGN_HOURS) * 3600
 
 

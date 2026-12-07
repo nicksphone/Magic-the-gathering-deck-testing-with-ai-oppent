@@ -396,3 +396,25 @@ def test_rerun3_uses_eight_workers_and_leaves_legacy_plans_at_two():
     assert not StrengthBudget(started=0., prior_charged_seconds=320*3600 - 6000*8,
                               wall_seconds=6000, run_id=RERUN3_ID,
                               workers=8).can_launch(now=0., unstarted=1, pending_deadlines=[])
+
+
+def test_rc_rerun3_health_is_charged_against_the_shared_campaign_after_rc_rerun2_refusal(tmp_path):
+    from scripts.archetype_registry_v3 import claim_run
+
+    root = tmp_path/'registry'
+    key = dict(plan_sha256='a'*64, revision='b'*40, runtime_sha256='c'*64, output=str(tmp_path/'out'))
+    with claim_run(root, run_id='archetype-health-20261116-v3-rerun1', kind='health', **key) as claim:
+        claim.finish(charged_worker_seconds=22997.5, report_sha256='d'*64)
+    with claim_run(root, run_id=plan()['run_id'], kind='strength', **key) as claim:
+        claim.finish(charged_worker_seconds=800000., report_sha256='e'*64)
+    # rc-rerun2: legacy 48 h ceiling is exhausted, so it has no campaign room (the observed refusal)
+    with claim_run(root, run_id='archetype-health-20261116-v3-rc-rerun2', kind='health', **key) as claim:
+        assert claim.record['campaign_worker_seconds'] == 48 * 3600
+        closed = claim.finish(charged_worker_seconds=1.5, report_sha256='f'*64)
+    assert closed['remaining_campaign_worker_seconds'] == 0.
+    with claim_run(root, run_id='archetype-health-20261116-v3-rc-rerun3', kind='health', **key) as claim:
+        assert claim.record['campaign_worker_seconds'] == 320 * 3600
+        assert claim.record['reserved_health_worker_seconds'] == 30 * 3600
+        row = claim.finish(charged_worker_seconds=100., report_sha256='9'*64)
+    assert row['remaining_campaign_worker_seconds'] == pytest.approx(320*3600 - (22997.5 + 800000. + 1.5 + 100.))
+    assert row['remaining_health_worker_seconds'] == pytest.approx(30*3600 - (22997.5 + 1.5 + 100.))
