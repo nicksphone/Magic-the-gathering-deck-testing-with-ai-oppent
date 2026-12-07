@@ -354,7 +354,8 @@ def _admit_run(plan,directory,*,kind,budget_factory,reporter,prefix):
         extra={}
         if kind=='health':
             extra.update(prior_health_charged_seconds=claim.prior_health_charged_seconds,
-                         wall_seconds=plan['policy']['max_seconds'])
+                         wall_seconds=plan['policy']['max_seconds'],
+                         campaign_seconds=claim.record['campaign_worker_seconds'])
         if kind=='strength':
             extra['wall_seconds']=plan['policy']['max_seconds']
             if workers!=2:

@@ -17,8 +17,11 @@ HEALTH_RC_RERUN_ID = 'archetype-health-20261116-v3-rc-rerun2'
 # ceiling. rc-rerun3 keeps the same raised limits and is charged against the shared
 # strength-campaign ceiling instead (its own health-only 30 h reservation still applies).
 HEALTH_RC_RERUN3_ID = 'archetype-health-20261116-v3-rc-rerun3'
-HEALTH_RAISED_LIMIT_IDS = (HEALTH_RERUN_ID, HEALTH_RC_RERUN_ID, HEALTH_RC_RERUN3_ID)
-HEALTH_SHARED_CAMPAIGN_IDS = (HEALTH_RC_RERUN3_ID,)
+# rc-rerun3 passed the registry claim but the controller's HealthBudget still used the
+# legacy ceiling (0/72, budget_refused). rc-rerun4 keeps the shared ceiling end to end.
+HEALTH_RC_RERUN4_ID = 'archetype-health-20261116-v3-rc-rerun4'
+HEALTH_RAISED_LIMIT_IDS = (HEALTH_RERUN_ID, HEALTH_RC_RERUN_ID, HEALTH_RC_RERUN3_ID, HEALTH_RC_RERUN4_ID)
+HEALTH_SHARED_CAMPAIGN_IDS = (HEALTH_RC_RERUN3_ID, HEALTH_RC_RERUN4_ID)
 MEMORY_BYTES = 2147483648
 PILOT_SEEDS = (2026112001, 2026112002)
 HEALTH_SEEDS = (2026112101,)

@@ -13,12 +13,16 @@ class HealthBudget(pilot.SlotBudget):
     shutdown_reserve_seconds=60.  # worker-slot seconds; not a per-cell extension
 
     def __init__(self,*,started,prior_charged_seconds=0.,prior_health_charged_seconds=0.,
-                 wall_seconds=STANDARD_WALL_SECONDS):
+                 wall_seconds=STANDARD_WALL_SECONDS,campaign_seconds=None):
         if (not pilot._number(prior_charged_seconds) or not pilot._number(prior_health_charged_seconds)
                 or prior_health_charged_seconds>prior_charged_seconds):
             raise ValueError('Invalid carried health/campaign charges')
         super().__init__(started=started,prior_charged_seconds=prior_charged_seconds)
         self.prior_health_charged_seconds=prior_health_charged_seconds
+        if campaign_seconds is not None:
+            if not pilot._number(campaign_seconds)or campaign_seconds<=0:
+                raise ValueError('Invalid campaign ceiling')
+            self.campaign_seconds=campaign_seconds
         self.wall_seconds=wall_seconds
 
     def remaining_health_seconds(self,now):
