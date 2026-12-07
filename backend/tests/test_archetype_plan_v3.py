@@ -117,7 +117,7 @@ def test_trace2_quota_proposal_is_128MiB_without_relaxing_checkpoints_or_time_bu
 def test_only_the_registered_health_ids_get_raised_limits():
     module = subject()
     for suffix, cpu, wall in (('unit-health', 1200, 1500), ('rerun1', 2400, 3000),
-                              ('rc-rerun2', 2400, 3000), ('rc-rerun3', 1200, 1500)):
+                              ('rc-rerun2', 2400, 3000), ('rc-rerun3', 2400, 3000), ('rc-rerun4', 1200, 1500)):
         p = module.build_plan('a'*40, f'archetype-health-20261116-v3-{suffix}', kind='health')
         module.validate_plan(p)
         assert (p['policy']['max_cpu_seconds_per_game'], p['policy']['max_seconds']) == (cpu, wall)

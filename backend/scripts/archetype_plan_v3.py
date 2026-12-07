@@ -13,7 +13,12 @@ MAX_CPU_SECONDS = 2400
 MAX_WALL_SECONDS = 3000
 HEALTH_RERUN_ID = 'archetype-health-20261116-v3-rerun1'
 HEALTH_RC_RERUN_ID = 'archetype-health-20261116-v3-rc-rerun2'
-HEALTH_RAISED_LIMIT_IDS = (HEALTH_RERUN_ID, HEALTH_RC_RERUN_ID)
+# rc-rerun2 was refused at admission: health records used the exhausted legacy 48 h
+# ceiling. rc-rerun3 keeps the same raised limits and is charged against the shared
+# strength-campaign ceiling instead (its own health-only 30 h reservation still applies).
+HEALTH_RC_RERUN3_ID = 'archetype-health-20261116-v3-rc-rerun3'
+HEALTH_RAISED_LIMIT_IDS = (HEALTH_RERUN_ID, HEALTH_RC_RERUN_ID, HEALTH_RC_RERUN3_ID)
+HEALTH_SHARED_CAMPAIGN_IDS = (HEALTH_RC_RERUN3_ID,)
 MEMORY_BYTES = 2147483648
 PILOT_SEEDS = (2026112001, 2026112002)
 HEALTH_SEEDS = (2026112101,)
