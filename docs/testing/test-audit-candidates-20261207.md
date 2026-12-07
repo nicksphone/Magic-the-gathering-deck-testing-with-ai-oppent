@@ -27,7 +27,23 @@ Keep (12 groups; same body text but not equivalent coverage):
 - `test_library_fixture_fidelity.py` (1): same body, different `SUBJECTS` vs `CONFLICT_SUBJECTS` parametrization. Keep.
 - `test_activated_subtype_sacrifice.py` vs `test_typed_resource_sacrifice_costs.py` (1): one-line parser asserts over different parametrized text sets. Keep.
 
-## Not yet audited
+## Deeper pass (same day)
 
-- Mock-only and implementation-detail tests cannot be found mechanically. Candidates need a read plus a mutation check (temporarily break the covered code and see if the test fails). Next pass will sample the largest files and the `*_adapted` / `*_legacy_*` families.
-- Frontend `.test.mjs` files have only been counted, not read.
+Mock-only / implementation-detail scan (AST: tests whose only calls are to local fakes or Mock objects): 41 hits, all read or sampled. They call the real code under test (constants, parsers, catalog and migration checks) and can fail, so none are removed. The `*_legacy_*` / `*_adapted` families are byte-preserved copies tied to the gates and are kept.
+
+Frontend: 46 `.test.*` files all contain assertions and none are skipped. Cross-checking every file in `frontend/tests` against `package.json`, `run-browser-ci.sh`, `.github`, scripts and docs found unwired scripts that no runner or workflow ever executes.
+
+## Removals (evidence-backed)
+
+1. `backend/tests/test_regression_matrix_sampling.py::test_regression_matrix_falls_back_to_guess_archetype_for_unknown_rows`. Identical body to `test_deck_selection.py::test_select_representative_decks_uses_guess_for_unknown_rows`. Mutation proof: replacing `guess_archetype_fn(mainboard)` with a constant in `decks/selection.py` (reverted) fails both tests, so the kept test catches everything the removed one does. Both files pass afterward (18 passed).
+2. Five frontend scripts referenced nowhere in the repo (no npm script, no `run-browser-ci.sh` entry, no workflow, no doc, no import), so no CI path can fail on them: `browser-foretell.mjs`, `browser-foretell-created.mjs`, `browser-foretell-effects.mjs`, `browser-spree-controls.mjs`, `browser-visible-card-point.mjs`. Foretell and Spree behaviour stays covered by the backend tests.
+
+## Kept but flagged for owner decision
+
+- `frontend/tests/seed-metadata-response-contract.mjs`: needs a private `CATALOG_METADATA_JSON`, so it is a manual check with no CI path.
+- `frontend/tests/release-owned/cdp-observer-interface-smoke.mjs`: unreferenced manual smoke test.
+- Strict xfail in `test_legacy_unknown_source_recast.py`: bug guard.
+
+## Not done
+
+Per-test mutation checks were run only for the removed duplicate; other tests were kept rather than mutation-tested one by one.

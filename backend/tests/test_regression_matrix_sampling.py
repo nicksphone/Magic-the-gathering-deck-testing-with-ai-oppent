@@ -34,21 +34,6 @@ def test_regression_matrix_prefers_archetype_spread_before_fill() -> None:
     assert {item["archetype"] for item in selected} == {"Aggro", "Control", "Tempo"}
 
 
-def test_regression_matrix_falls_back_to_guess_archetype_for_unknown_rows() -> None:
-    calls: list[list[dict]] = []
-
-    def fake_guess(mainboard: list[dict]) -> str:
-        calls.append(mainboard)
-        return "Tokens"
-
-    rows = [_row("Mystery Deck", "unknown", [{"quantity": 4, "card_name": "Raise the Alarm"}])]
-
-    selected = select_representative_decks(rows, 1, guess_archetype_fn=fake_guess)
-
-    assert calls == [[{"quantity": 4, "card_name": "Raise the Alarm"}]]
-    assert selected[0]["archetype"] == "Tokens"
-
-
 def test_verbose_round_robin_snapshot_contains_tactical_fields() -> None:
     deck = [{"quantity": 60, "card_name": "Island"}]
     state = MatchFactory.from_decks(deck, deck)
