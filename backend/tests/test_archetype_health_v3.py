@@ -146,7 +146,7 @@ def test_health_failures_are_incomplete_or_unhealthy_and_never_accept(tmp_path,m
     assert (tmp_path/'health/HEALTH-INCOMPLETE.json').exists()
 
 
-@pytest.mark.parametrize(('suffix','cpu','wall'),[('unit-health',1200,1500),('rerun1',2400,3000),('rc-rerun2',2400,3000),('rc-rerun3',2400,3000)])
+@pytest.mark.parametrize(('suffix','cpu','wall'),[('unit-health',1200,1500),('rerun1',2400,3000),('rc-rerun2',2400,3000),('rc-rerun3',2400,3000),('rc-rerun4',2400,3000)])
 def test_health_real_parent_shares_phase_budgets_and_binds_the_health_worker(tmp_path,monkeypatch,suffix,cpu,wall):
     from test_archetype_pilot_v3 import authored_phase_controller
     subject();core,requests,source=authored_phase_controller(monkeypatch)
@@ -166,7 +166,7 @@ def test_health_real_parent_shares_phase_budgets_and_binds_the_health_worker(tmp
     assert all(c[3]=='scripts.archetype_health_worker_v3' for c in commands)
 
 
-@pytest.mark.parametrize(('suffix','cpu','wall'),[('unit-health',1200,1500),('rerun1',2400,3000),('rc-rerun2',2400,3000),('rc-rerun3',2400,3000)])
+@pytest.mark.parametrize(('suffix','cpu','wall'),[('unit-health',1200,1500),('rerun1',2400,3000),('rc-rerun2',2400,3000),('rc-rerun3',2400,3000),('rc-rerun4',2400,3000)])
 def test_health_worker_admission_is_distinct_from_default_pilot_and_checks_both_source_files(tmp_path,monkeypatch,suffix,cpu,wall):
     subject()
     from scripts import archetype_worker_v3 as worker
@@ -279,3 +279,30 @@ def test_rerun_budget_checks_both_slots_at_the_increased_horizon():
     edge = (85511.-6060.)/2
     assert b.can_launch(now=edge, unstarted=1, pending_deadlines=[])
     assert not b.can_launch(now=edge+.5, unstarted=1, pending_deadlines=[])
+
+
+def test_rc_rerun4_is_admitted_end_to_end_after_strength_charges_exhaust_the_legacy_ceiling(tmp_path,monkeypatch):
+    """Real controller path: registry claim AND HealthBudget must use the shared ceiling."""
+    from test_archetype_pilot_v3 import controller_boundary
+    from scripts.archetype_registry_v3 import claim_run
+    m=subject();core=controller_boundary(monkeypatch,tmp_path)
+    key=dict(plan_sha256='a'*64,revision='a'*40,runtime_sha256=digest({'unit_runtime':True}),output=str(tmp_path/'old'))
+    with claim_run(core.STATE_ROOT,run_id='archetype-health-20261116-v3-rerun1',kind='health',**key) as c:
+        c.finish(charged_worker_seconds=22997.5,report_sha256='d'*64)
+    with claim_run(core.STATE_ROOT,run_id='archetype-strength-20261122-v3-main1',kind='strength',**key) as c:
+        c.finish(charged_worker_seconds=800000.,report_sha256='e'*64)
+    for refused in ('archetype-health-20261116-v3-rc-rerun2',):
+        p0=plan(refused.rsplit('-v3-',1)[1]);seen0=[]
+        monkeypatch.setattr(core,'run_cell',lambda plan,cell,*a,**k:seen0.append(1))
+        report=m.run_health(p0,tmp_path/'refused')
+        assert seen0==[] and report['budget_refused'] is True and report['remaining_campaign_worker_seconds']==0.
+    p=plan('rc-rerun4');authored={x['cell_id']:x for x in rows(p)};seen=[]
+    lock=threading.Lock()
+    def cell(plan,cell,directory,**kw):
+        with lock:seen.append(cell['cell_id'])
+        return authored[cell['cell_id']]
+    monkeypatch.setattr(core,'run_cell',cell)
+    report=m.run_health(p,tmp_path/'health')
+    assert len(seen)==72 and report['budget_refused'] is False
+    assert report['complete'] is True and report['health_passed'] is True
+    assert report['remaining_campaign_worker_seconds']>300000

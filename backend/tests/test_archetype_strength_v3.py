@@ -398,7 +398,7 @@ def test_rerun3_uses_eight_workers_and_leaves_legacy_plans_at_two():
                               workers=8).can_launch(now=0., unstarted=1, pending_deadlines=[])
 
 
-def test_rc_rerun3_health_is_charged_against_the_shared_campaign_after_rc_rerun2_refusal(tmp_path):
+def test_rc_rerun3_registry_claim_is_charged_against_the_shared_campaign_after_rc_rerun2_refusal(tmp_path):
     from scripts.archetype_registry_v3 import claim_run
 
     root = tmp_path/'registry'
